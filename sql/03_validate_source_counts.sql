@@ -10,18 +10,26 @@ WITH expected_counts(table_name, expected_rows) AS (
         ('olist.sellers', 3095),
         ('olist.product_category_translation', 71)
 ),
-actual_counts AS (
+actual_seed_counts AS (
     SELECT 'olist.customers' AS table_name, COUNT(*) AS actual_rows FROM olist.customers
     UNION ALL
     SELECT 'olist.geolocation' AS table_name, COUNT(*) AS actual_rows FROM olist.geolocation
     UNION ALL
-    SELECT 'olist.order_items' AS table_name, COUNT(*) AS actual_rows FROM olist.order_items
+    SELECT 'olist.order_items' AS table_name, COUNT(*) AS actual_rows
+    FROM olist.order_items
+    WHERE order_id NOT LIKE 'sim_%'
     UNION ALL
-    SELECT 'olist.payments' AS table_name, COUNT(*) AS actual_rows FROM olist.payments
+    SELECT 'olist.payments' AS table_name, COUNT(*) AS actual_rows
+    FROM olist.payments
+    WHERE order_id NOT LIKE 'sim_%'
     UNION ALL
-    SELECT 'olist.reviews' AS table_name, COUNT(*) AS actual_rows FROM olist.reviews
+    SELECT 'olist.reviews' AS table_name, COUNT(*) AS actual_rows
+    FROM olist.reviews
+    WHERE order_id NOT LIKE 'sim_%'
     UNION ALL
-    SELECT 'olist.orders' AS table_name, COUNT(*) AS actual_rows FROM olist.orders
+    SELECT 'olist.orders' AS table_name, COUNT(*) AS actual_rows
+    FROM olist.orders
+    WHERE order_id NOT LIKE 'sim_%'
     UNION ALL
     SELECT 'olist.products' AS table_name, COUNT(*) AS actual_rows FROM olist.products
     UNION ALL
@@ -32,11 +40,11 @@ actual_counts AS (
 )
 SELECT
     expected_counts.table_name,
-    expected_counts.expected_rows,
-    actual_counts.actual_rows,
-    actual_counts.actual_rows = expected_counts.expected_rows AS passed
+    expected_counts.expected_rows AS expected_seed_rows,
+    actual_seed_counts.actual_rows AS actual_seed_rows,
+    actual_seed_counts.actual_rows = expected_counts.expected_rows AS passed
 FROM expected_counts
-JOIN actual_counts USING (table_name)
+JOIN actual_seed_counts USING (table_name)
 ORDER BY expected_counts.table_name;
 
 SELECT
@@ -102,3 +110,35 @@ FROM olist.reviews reviews
 LEFT JOIN olist.orders orders
     ON reviews.order_id = orders.order_id
 WHERE orders.order_id IS NULL;
+
+WITH simulated_batches AS (
+    SELECT
+        SUBSTRING(order_id FROM 5 FOR 8) AS batch_key,
+        COUNT(*) AS orders
+    FROM olist.orders
+    WHERE order_id LIKE 'sim_%'
+    GROUP BY 1
+)
+SELECT
+    batch_key,
+    orders,
+    (
+        SELECT COUNT(*)
+        FROM olist.order_items order_items
+        WHERE order_items.order_id LIKE 'sim_%'
+            AND SUBSTRING(order_items.order_id FROM 5 FOR 8) = simulated_batches.batch_key
+    ) AS order_items,
+    (
+        SELECT COUNT(*)
+        FROM olist.payments payments
+        WHERE payments.order_id LIKE 'sim_%'
+            AND SUBSTRING(payments.order_id FROM 5 FOR 8) = simulated_batches.batch_key
+    ) AS payments,
+    (
+        SELECT COUNT(*)
+        FROM olist.reviews reviews
+        WHERE reviews.order_id LIKE 'sim_%'
+            AND SUBSTRING(reviews.order_id FROM 5 FOR 8) = simulated_batches.batch_key
+    ) AS reviews
+FROM simulated_batches
+ORDER BY batch_key;
