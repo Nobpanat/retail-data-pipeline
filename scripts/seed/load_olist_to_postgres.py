@@ -1,7 +1,7 @@
 import pandas as pd
 from sqlalchemy import create_engine, text
 
-from scripts.config import DATABASE_URL, RAW_DATA_DIR
+from scripts.config import DATABASE_URL, PROJECT_ROOT, RAW_DATA_DIR
 
 engine = create_engine(DATABASE_URL)
 
@@ -88,7 +88,7 @@ def load_csv_to_postgres(file_name: str, table_name: str, parse_dates=None) -> N
 
 def main() -> None:
     print("Creating PostgreSQL schema...")
-    run_sql_file("sql/01_create_schema.sql")
+    run_sql_file(str(PROJECT_ROOT / "sql/01_create_schema.sql"))
 
     print("Loading Olist CSV files into PostgreSQL...")
     for item in TABLE_LOAD_ORDER:
@@ -99,7 +99,7 @@ def main() -> None:
         )
 
     print("Creating indexes...")
-    run_sql_file("sql/02_create_indexes.sql")
+    run_sql_file(str(PROJECT_ROOT / "sql/02_create_indexes.sql"))
 
     print("Initial seed loading completed successfully.")
 
