@@ -1,5 +1,18 @@
 data/raw/
 docs/
+secrets/
+*.tfvars
+*.tfvars.json
+*.auto.tfvars
+*.auto.tfvars.json
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+.terraform/
+*.pem
+*-key.json
+*service-account*.json
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
