@@ -1,0 +1,10 @@
+project_id               = "your-gcp-project-id"
+region                   = "asia-southeast1"
+bigquery_location        = "asia-southeast1"
+environment              = "dev"
+service_account_key_file = "../secrets/gcp-service-account.json"
+gcs_bucket_name          = "your-unique-retail-data-pipeline-dev"
+
+raw_dataset_id     = "retail_raw"
+staging_dataset_id = "retail_staging"
+mart_dataset_id    = "retail_mart"
