@@ -1,5 +1,7 @@
 data/raw/
 docs/
+airflow/logs/*
+!airflow/logs/.gitkeep
 secrets/
 *.tfvars
 *.tfvars.json
