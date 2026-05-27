@@ -1,0 +1,25 @@
+from __future__ import annotations
+
+from datetime import datetime
+
+from airflow import DAG
+from airflow.providers.standard.operators.bash import BashOperator
+
+with DAG(
+    dag_id="retail_daily_source_simulation",
+    description="Generate simulated daily transactions in the PostgreSQL source database.",
+    start_date=datetime(2026, 5, 25),
+    schedule="@daily",
+    catchup=False,
+    max_active_runs=1,
+    tags=["retail", "source", "simulation"],
+) as dag:
+    generate_daily_transactions = BashOperator(
+        task_id="generate_daily_transactions",
+        bash_command=(
+            "cd /opt/airflow/project && "
+            "python -m scripts.simulate.generate_daily_transactions "
+            "--date {{ ds }} "
+            "--orders ${SIMULATED_DAILY_ORDERS:-100}"
+        ),
+    )
