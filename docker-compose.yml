@@ -22,6 +22,9 @@ x-airflow-common: &airflow-common
     POSTGRES_USER: ${POSTGRES_USER:-retail_user}
     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-retail_password}
     RAW_DATA_DIR: /opt/airflow/project/data/raw
+    GCS_BUCKET_NAME: ${GCS_BUCKET_NAME:-}
+    GCS_RAW_PREFIX: ${GCS_RAW_PREFIX:-raw/olist}
+    GCP_SERVICE_ACCOUNT_KEY_FILE: /opt/airflow/project/${GCP_SERVICE_ACCOUNT_KEY_FILE:-secrets/gcp-service-account.json}
     SIMULATED_DAILY_ORDERS: ${SIMULATED_DAILY_ORDERS:-100}
   volumes:
     - ./airflow/dags:/opt/airflow/dags
