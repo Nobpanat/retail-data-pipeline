@@ -5,6 +5,7 @@ description = "End-to-end retail data pipeline using Olist seed data, PostgreSQL
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "google-cloud-bigquery>=3.25.0",
     "google-cloud-storage>=2.18.0",
     "pandas>=2.2.0",
     "pyarrow>=16.0.0",
