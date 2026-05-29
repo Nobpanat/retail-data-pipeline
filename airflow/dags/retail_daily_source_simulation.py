@@ -23,3 +23,14 @@ with DAG(
             "--orders ${SIMULATED_DAILY_ORDERS:-100}"
         ),
     )
+
+    extract_postgres_to_gcs = BashOperator(
+        task_id="extract_postgres_to_gcs",
+        bash_command=(
+            "cd /opt/airflow/project && "
+            "python -m scripts.extract.postgres_to_gcs "
+            "--date {{ ds }}"
+        ),
+    )
+
+    generate_daily_transactions >> extract_postgres_to_gcs
