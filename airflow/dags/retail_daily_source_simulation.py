@@ -33,4 +33,14 @@ with DAG(
         ),
     )
 
-    generate_daily_transactions >> extract_postgres_to_gcs
+    load_gcs_to_bigquery_raw = BashOperator(
+        task_id="load_gcs_to_bigquery_raw",
+        bash_command=(
+            "cd /opt/airflow/project && "
+            "python -m scripts.load.gcs_to_bigquery "
+            "--date {{ ds }} "
+            "--extract-mode daily"
+        ),
+    )
+
+    generate_daily_transactions >> extract_postgres_to_gcs >> load_gcs_to_bigquery_raw
