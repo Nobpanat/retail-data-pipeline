@@ -25,6 +25,9 @@ x-airflow-common: &airflow-common
     GCS_BUCKET_NAME: ${GCS_BUCKET_NAME:-}
     GCS_RAW_PREFIX: ${GCS_RAW_PREFIX:-raw/olist}
     GCP_SERVICE_ACCOUNT_KEY_FILE: /opt/airflow/project/${GCP_SERVICE_ACCOUNT_KEY_FILE:-secrets/gcp-service-account.json}
+    GCP_PROJECT_ID: ${GCP_PROJECT_ID:-}
+    BQ_RAW_DATASET_ID: ${BQ_RAW_DATASET_ID:-retail_raw}
+    BQ_RAW_TABLE_PREFIX: ${BQ_RAW_TABLE_PREFIX:-olist_}
     SIMULATED_DAILY_ORDERS: ${SIMULATED_DAILY_ORDERS:-100}
   volumes:
     - ./airflow/dags:/opt/airflow/dags
