@@ -1,0 +1,35 @@
+version: 2
+
+sources:
+  - name: olist_raw
+    database: "{{ env_var('GCP_PROJECT_ID') }}"
+    schema: "{{ env_var('BQ_RAW_DATASET_ID', 'retail_raw') }}"
+    description: Raw Olist source-shaped tables loaded from GCS Parquet extracts.
+    tables:
+      - name: customers
+        identifier: "{{ env_var('BQ_RAW_TABLE_PREFIX', 'olist_') }}customers"
+        description: Raw customer records.
+      - name: sellers
+        identifier: "{{ env_var('BQ_RAW_TABLE_PREFIX', 'olist_') }}sellers"
+        description: Raw seller records.
+      - name: products
+        identifier: "{{ env_var('BQ_RAW_TABLE_PREFIX', 'olist_') }}products"
+        description: Raw product records.
+      - name: orders
+        identifier: "{{ env_var('BQ_RAW_TABLE_PREFIX', 'olist_') }}orders"
+        description: Raw order records.
+      - name: order_items
+        identifier: "{{ env_var('BQ_RAW_TABLE_PREFIX', 'olist_') }}order_items"
+        description: Raw order item records.
+      - name: payments
+        identifier: "{{ env_var('BQ_RAW_TABLE_PREFIX', 'olist_') }}payments"
+        description: Raw payment records.
+      - name: reviews
+        identifier: "{{ env_var('BQ_RAW_TABLE_PREFIX', 'olist_') }}reviews"
+        description: Raw review records.
+      - name: geolocation
+        identifier: "{{ env_var('BQ_RAW_TABLE_PREFIX', 'olist_') }}geolocation"
+        description: Raw ZIP-prefix geolocation records.
+      - name: product_category_translation
+        identifier: "{{ env_var('BQ_RAW_TABLE_PREFIX', 'olist_') }}product_category_translation"
+        description: Raw product category Portuguese-to-English translations.
