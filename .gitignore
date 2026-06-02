@@ -1,5 +1,9 @@
 data/raw/
 docs/
+dbt/logs/
+dbt/target/
+dbt/dbt_packages/
+dbt/.user.yml
 airflow/logs/*
 !airflow/logs/.gitkeep
 secrets/
