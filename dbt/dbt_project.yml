@@ -1,0 +1,29 @@
+name: retail_data_pipeline
+version: "1.0.0"
+config-version: 2
+
+profile: retail_data_pipeline
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+analysis-paths: ["analyses"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+  - "logs"
+
+models:
+  retail_data_pipeline:
+    staging:
+      +materialized: view
+      +schema: "{{ env_var('BQ_STAGING_DATASET_ID', 'retail_staging') }}"
+      +tags: ["staging"]
+    marts:
+      +materialized: table
+      +schema: "{{ env_var('BQ_MART_DATASET_ID', 'retail_mart') }}"
+      +tags: ["mart"]
