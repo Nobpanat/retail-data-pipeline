@@ -1,0 +1,186 @@
+version: 2
+
+models:
+  - name: stg_olist_customers
+    description: Cleaned customer records from the raw Olist source.
+    columns:
+      - name: customer_id
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_unique_id
+        data_tests:
+          - not_null
+      - name: customer_state
+        data_tests:
+          - not_null
+      - name: _extract_date
+        data_tests:
+          - not_null
+
+  - name: stg_olist_sellers
+    description: Cleaned seller records from the raw Olist source.
+    columns:
+      - name: seller_id
+        data_tests:
+          - not_null
+          - unique
+      - name: seller_state
+        data_tests:
+          - not_null
+      - name: _extract_date
+        data_tests:
+          - not_null
+
+  - name: stg_olist_products
+    description: Cleaned product records with original Olist typo columns normalized.
+    columns:
+      - name: product_id
+        data_tests:
+          - not_null
+          - unique
+      - name: _extract_date
+        data_tests:
+          - not_null
+
+  - name: stg_olist_product_category_translation
+    description: Portuguese-to-English product category names.
+    columns:
+      - name: product_category_name
+        data_tests:
+          - not_null
+          - unique
+
+  - name: stg_olist_orders
+    description: Cleaned order records and order lifecycle timestamps.
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist_customers')
+                field: customer_id
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - delivered
+                  - shipped
+                  - canceled
+                  - unavailable
+                  - invoiced
+                  - processing
+                  - approved
+                  - created
+      - name: order_purchase_timestamp
+        data_tests:
+          - not_null
+      - name: _extract_date
+        data_tests:
+          - not_null
+
+  - name: stg_olist_order_items
+    description: Cleaned order item records with product, seller, price, and freight.
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist_orders')
+                field: order_id
+      - name: order_item_id
+        data_tests:
+          - not_null
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist_products')
+                field: product_id
+      - name: seller_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist_sellers')
+                field: seller_id
+      - name: price
+        data_tests:
+          - not_null
+      - name: freight_value
+        data_tests:
+          - not_null
+      - name: _extract_date
+        data_tests:
+          - not_null
+
+  - name: stg_olist_payments
+    description: Cleaned payment records.
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist_orders')
+                field: order_id
+      - name: payment_sequential
+        data_tests:
+          - not_null
+      - name: payment_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - credit_card
+                  - boleto
+                  - voucher
+                  - debit_card
+                  - not_defined
+      - name: payment_value
+        data_tests:
+          - not_null
+      - name: _extract_date
+        data_tests:
+          - not_null
+
+  - name: stg_olist_reviews
+    description: Cleaned review records.
+    columns:
+      - name: review_id
+        data_tests:
+          - not_null
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist_orders')
+                field: order_id
+      - name: review_score
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+      - name: _extract_date
+        data_tests:
+          - not_null
+
+  - name: stg_olist_geolocation
+    description: Cleaned ZIP-prefix geolocation records.
+    columns:
+      - name: geolocation_zip_code_prefix
+        data_tests:
+          - not_null
+      - name: geolocation_state
+        data_tests:
+          - not_null
