@@ -27,13 +27,19 @@ x-airflow-common: &airflow-common
     GCP_SERVICE_ACCOUNT_KEY_FILE: /opt/airflow/project/${GCP_SERVICE_ACCOUNT_KEY_FILE:-secrets/gcp-service-account.json}
     GCP_PROJECT_ID: ${GCP_PROJECT_ID:-}
     BQ_RAW_DATASET_ID: ${BQ_RAW_DATASET_ID:-retail_raw}
+    BQ_STAGING_DATASET_ID: ${BQ_STAGING_DATASET_ID:-retail_staging}
+    BQ_MART_DATASET_ID: ${BQ_MART_DATASET_ID:-retail_mart}
     BQ_RAW_TABLE_PREFIX: ${BQ_RAW_TABLE_PREFIX:-olist_}
+    BQ_LOCATION: ${BQ_LOCATION:-asia-southeast1}
     SIMULATED_DAILY_ORDERS: ${SIMULATED_DAILY_ORDERS:-100}
   volumes:
     - ./airflow/dags:/opt/airflow/dags
     - ./airflow/logs:/opt/airflow/logs
     - ./airflow/plugins:/opt/airflow/plugins
-    - ./:/opt/airflow/project
+    - ./scripts:/opt/airflow/project/scripts:ro
+    - ./dbt:/opt/airflow/project/dbt
+    - ./data:/opt/airflow/project/data:ro
+    - ./secrets:/opt/airflow/project/secrets:ro
   user: "${AIRFLOW_UID:-1000}:0"
   depends_on:
     airflow-postgres:

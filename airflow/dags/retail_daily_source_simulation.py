@@ -43,4 +43,17 @@ with DAG(
         ),
     )
 
-    generate_daily_transactions >> extract_postgres_to_gcs >> load_gcs_to_bigquery_raw
+    run_dbt_build = BashOperator(
+        task_id="run_dbt_build",
+        bash_command=(
+            "cd /opt/airflow/project && "
+            "dbt build --project-dir dbt --profiles-dir dbt"
+        ),
+    )
+
+    (
+        generate_daily_transactions
+        >> extract_postgres_to_gcs
+        >> load_gcs_to_bigquery_raw
+        >> run_dbt_build
+    )
