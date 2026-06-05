@@ -61,8 +61,8 @@ models:
         data_tests:
           - not_null
 
-  - name: obt_sales_dashboard
-    description: Dashboard-ready order item table with customer, seller, product, payment, delivery, and review fields.
+  - name: obt_sales
+    description: BI-ready sales order item table with customer, seller, product, payment, delivery, and review fields.
     columns:
       - name: order_item_key
         data_tests:
