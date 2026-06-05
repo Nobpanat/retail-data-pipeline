@@ -60,3 +60,32 @@ models:
       - name: order_purchase_date
         data_tests:
           - not_null
+
+  - name: obt_sales_dashboard
+    description: Dashboard-ready order item table with customer, seller, product, payment, delivery, and review fields.
+    columns:
+      - name: order_item_key
+        data_tests:
+          - not_null
+          - unique
+      - name: order_id
+        data_tests:
+          - not_null
+      - name: order_purchase_date
+        data_tests:
+          - not_null
+      - name: order_item_count
+        data_tests:
+          - not_null
+      - name: item_price
+        data_tests:
+          - not_null
+      - name: item_total_value
+        data_tests:
+          - not_null
+      - name: customer_state
+        data_tests:
+          - not_null
+      - name: seller_state
+        data_tests:
+          - not_null
