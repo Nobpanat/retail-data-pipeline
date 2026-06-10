@@ -10,6 +10,67 @@ from sqlalchemy import text
 from scripts.extract.gcs import delete_existing_objects, object_name
 from scripts.extract.specs import TableExtract
 
+STRING_COLUMNS = {
+    "customers": [
+        "customer_id",
+        "customer_unique_id",
+        "customer_city",
+        "customer_state",
+    ],
+    "geolocation": [
+        "geolocation_city",
+        "geolocation_state",
+    ],
+    "order_items": [
+        "order_id",
+        "product_id",
+        "seller_id",
+    ],
+    "orders": [
+        "order_id",
+        "customer_id",
+        "order_status",
+    ],
+    "payments": [
+        "order_id",
+        "payment_type",
+    ],
+    "product_category_translation": [
+        "product_category_name",
+        "product_category_name_english",
+    ],
+    "products": [
+        "product_id",
+        "product_category_name",
+    ],
+    "reviews": [
+        "review_id",
+        "order_id",
+        "review_comment_title",
+        "review_comment_message",
+    ],
+    "sellers": [
+        "seller_id",
+        "seller_city",
+        "seller_state",
+    ],
+}
+
+DATETIME_COLUMNS = {
+    "order_items": ["shipping_limit_date"],
+    "orders": [
+        "order_purchase_timestamp",
+        "order_approved_at",
+        "order_delivered_carrier_date",
+        "order_delivered_customer_date",
+        "order_estimated_delivery_date",
+    ],
+    "reviews": [
+        "review_creation_date",
+        "review_answer_timestamp",
+    ],
+}
+
 
 def query_params(extract: TableExtract, extract_date: date) -> dict[str, datetime]:
     if not extract.date_filtered:
@@ -50,6 +111,22 @@ def add_metadata(
     return df
 
 
+def normalize_for_parquet(df: pd.DataFrame, extract: TableExtract) -> pd.DataFrame:
+    df = df.copy()
+    for column in STRING_COLUMNS.get(extract.table_name, []):
+        if column in df:
+            df[column] = df[column].astype("string")
+
+    for column in DATETIME_COLUMNS.get(extract.table_name, []):
+        if column in df:
+            df[column] = pd.to_datetime(df[column], errors="coerce")
+
+    df["_extract_mode"] = df["_extract_mode"].astype("string")
+    df["_source_table"] = df["_source_table"].astype("string")
+    df["_extracted_at"] = pd.to_datetime(df["_extracted_at"], utc=True)
+    return df
+
+
 def upload_table(
     engine,
     bucket: storage.Bucket,
@@ -70,8 +147,16 @@ def upload_table(
             continue
 
         chunk = add_metadata(chunk, extract, extract_date, extract_mode)
+        chunk = normalize_for_parquet(chunk, extract)
         local_path = tmp_dir / f"{extract.table_name}_part_{part_number:06d}.parquet"
-        chunk.to_parquet(local_path, index=False, engine="pyarrow", compression="snappy")
+        chunk.to_parquet(
+            local_path,
+            index=False,
+            engine="pyarrow",
+            compression="snappy",
+            coerce_timestamps="us",
+            allow_truncated_timestamps=True,
+        )
 
         blob_name = object_name(
             extract.table_name,
