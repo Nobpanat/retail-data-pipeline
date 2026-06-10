@@ -31,7 +31,8 @@ x-airflow-common: &airflow-common
     BQ_MART_DATASET_ID: ${BQ_MART_DATASET_ID:-retail_mart}
     BQ_RAW_TABLE_PREFIX: ${BQ_RAW_TABLE_PREFIX:-olist_}
     BQ_LOCATION: ${BQ_LOCATION:-asia-southeast1}
-    SIMULATED_DAILY_ORDERS: ${SIMULATED_DAILY_ORDERS:-100}
+    SIMULATED_DAILY_MIN_ORDERS: ${SIMULATED_DAILY_MIN_ORDERS:-70}
+    SIMULATED_DAILY_MAX_ORDERS: ${SIMULATED_DAILY_MAX_ORDERS:-150}
   volumes:
     - ./airflow/dags:/opt/airflow/dags
     - ./airflow/logs:/opt/airflow/logs
@@ -139,6 +140,8 @@ services:
     depends_on:
       airflow-init:
         condition: service_completed_successfully
+      airflow-api-server:
+        condition: service_healthy
     restart: unless-stopped
 
   airflow-dag-processor:

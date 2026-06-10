@@ -20,7 +20,8 @@ with DAG(
             "cd /opt/airflow/project && "
             "python -m scripts.simulate.generate_daily_transactions "
             "--date {{ ds }} "
-            "--orders ${SIMULATED_DAILY_ORDERS:-100}"
+            "--min-orders ${SIMULATED_DAILY_MIN_ORDERS:-70} "
+            "--max-orders ${SIMULATED_DAILY_MAX_ORDERS:-150}"
         ),
     )
 

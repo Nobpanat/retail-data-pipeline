@@ -5,7 +5,23 @@ from decimal import Decimal
 from scripts.simulate.types import OrderStatus, PaymentType
 
 
-DEFAULT_ORDER_COUNT = 100
+DEFAULT_MIN_ORDER_COUNT = 70
+DEFAULT_MAX_ORDER_COUNT = 150
+
+# Python weekday numbers: Monday=0, Sunday=6.
+WEEKDAY_ORDER_MULTIPLIERS = {
+    0: 0.95,
+    1: 1.00,
+    2: 1.05,
+    3: 1.08,
+    4: 1.15,
+    5: 0.85,
+    6: 0.75,
+}
+
+ORDER_COUNT_RANDOMNESS_RANGE = (0.85, 1.15)
+ORDER_COUNT_SPIKE_PROBABILITY = 0.08
+ORDER_COUNT_SPIKE_MULTIPLIER_RANGE = (1.20, 1.50)
 
 ORDER_STATUS_WEIGHTS = [
     (OrderStatus.DELIVERED, 80),
